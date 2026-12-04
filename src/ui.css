@@ -237,6 +237,54 @@ code { background: var(--gris-3); padding: 1px 4px; border-radius: 4px; }
 .demo-tog { display: flex; gap: 8px; align-items: center; margin-top: 10px; font-size: 13px; }
 .demo-tog input { width: 22px; min-height: 22px; }
 
+/* Verificación de túneles */
+.btn.full { width: 100%; margin: 10px 0; }
+.secnav.tabs a.on { background: var(--navy); color: var(--lime); border-color: var(--navy); }
+.tunel-chips { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 6px; }
+.tunel-chips .tog { flex: none; padding: 0 16px; }
+.etapas.dos { grid-template-columns: 1fr 1fr; margin-top: 8px; }
+.etapa.azul.on { background: #1d4fd8; box-shadow: none; }
+.etapa.negro.on { background: #111; box-shadow: inset 0 -4px 0 var(--lime); }
+.barra { height: 8px; background: var(--gris-3); border-radius: 4px; overflow: hidden; margin: 6px 0 4px; }
+.barra div { height: 100%; background: var(--lime-d); transition: width .2s; }
+.resultado { border-radius: 12px; padding: 14px; margin: 12px 0; color: #fff; text-align: center; }
+.resultado.ok { background: #2e7d32; } .resultado.ya { background: var(--gris); }
+.resultado.warn { background: #b26a00; } .resultado.err { background: var(--rojo); }
+.res-cod { font-family: ui-monospace, Menlo, monospace; font-size: 22px; font-weight: 800; letter-spacing: 1px; word-break: break-all; }
+.res-t { font-size: 20px; font-weight: 900; margin: 4px 0; }
+.res-m { font-size: 14px; }
+.faltan { list-style: none; padding: 0; margin: 0; display: grid; gap: 4px; }
+.faltan li { display: flex; align-items: center; gap: 8px; justify-content: space-between; padding: 4px 8px; border: 1px solid var(--gris-3); border-radius: 6px; }
+.cod, .link-cod { font-family: ui-monospace, Menlo, monospace; font-size: 14px; color: var(--gris); }
+.cod b, .link-cod b { color: var(--txt); font-size: 16px; }
+.link-cod { background: none; border: 0; padding: 4px 0; cursor: pointer; text-align: left; }
+.obs-t { display: block; color: #8a5a00; font-size: 11px; }
+.hojapapel td, .hojapapel th { vertical-align: middle; padding: 3px 5px; }
+@media (max-width: 480px) {
+  .hojapapel .col-etq, .hojapapel .col-cj { display: none; }
+  .hojapapel .link-cod { font-size: 12px; } .hojapapel .link-cod b { font-size: 15px; }
+  .hojapapel .dot { width: 24px; height: 24px; }
+}
+.hojapapel tr.obs td { background: #fff7c2; }
+.dot { width: 26px; height: 26px; min-height: 0; border-radius: 50%; border: 2px dashed var(--gris-2); background: #fff; cursor: pointer; }
+.dot.azul.on { background: #1d4fd8; border: 2px solid #1d4fd8; }
+.dot.negro.on { background: #111; border: 2px solid #111; }
+.q { width: 28px; height: 28px; border-radius: 6px; border: 1.5px dashed var(--gris-2); background: #fff; font-weight: 900; color: var(--gris-2); cursor: pointer; }
+.q.on { border: 2px solid var(--rojo); color: #fff; background: var(--rojo); }
+.dot:disabled, .q:disabled { cursor: default; }
+.circ { display: inline-grid; place-items: center; width: 26px; height: 26px; border: 2px solid var(--navy); border-radius: 50%; }
+.tunel-n { display: inline-grid; place-items: center; width: 30px; height: 30px; border: 2px solid var(--navy); border-radius: 50%; }
+.in-sm { min-height: 36px; padding: 4px 8px; max-width: 130px; }
+.txt-ok { color: var(--verde); } .mal { color: var(--rojo); }
+.msg { font-family: ui-monospace, Menlo, monospace; font-size: 13px; }
+.orden { padding-left: 20px; } .orden li { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 0; }
+.orden li span { display: flex; gap: 4px; }
+.escaner { margin: 8px 0; display: grid; gap: 8px; }
+.escaner-v { position: relative; background: #000; border-radius: 12px; overflow: hidden; }
+.escaner-v video { width: 100%; display: block; max-height: 55vh; object-fit: cover; }
+.escaner-guia { position: absolute; left: 8%; right: 8%; top: 38%; height: 24%; border: 3px solid var(--lime); border-radius: 10px; box-shadow: 0 0 0 999px rgba(0,0,0,.35); }
+.escaner-v small { position: absolute; bottom: 6px; left: 0; right: 0; text-align: center; color: #fff; font-size: 12px; }
+
 /* Impresión: solo la hoja */
 .print-only { display: none; }
 @media print {

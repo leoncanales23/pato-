@@ -8,6 +8,8 @@ import Documento from './views/Documento.jsx';
 import Historial from './views/Historial.jsx';
 import SensorBridge from './views/SensorBridge.jsx';
 import Usuarios from './views/Usuarios.jsx';
+import Tuneles from './views/Tuneles.jsx';
+import Verificacion from './views/Verificacion.jsx';
 import { puede } from './auth/permissions.js';
 
 const Ctx = createContext(null);
@@ -51,6 +53,8 @@ export default function App() {
     case 'control': vista = <Editor key={loc.id} id={loc.id} />; break;
     case 'hoja': vista = <Documento key={loc.id} id={loc.id} />; break;
     case 'historial': vista = <Historial />; break;
+    case 'tuneles': vista = <Tuneles />; break;
+    case 'verif': vista = <Verificacion key={loc.id} id={loc.id} />; break;
     case 'sensores': vista = <SensorBridge />; break;
     case 'usuarios': vista = puede(usuario, 'gestionarUsuarios') ? <Usuarios /> : <Inicio />; break;
     default: vista = <Inicio />;
@@ -65,7 +69,8 @@ export default function App() {
             <span className="brand-txt"><b>VIBRAALTO</b><small>COLDCHAIN OPERATIONS</small></span>
           </a>
           <nav className="topnav">
-            <a href="#/inicio" className={loc.ruta === 'inicio' ? 'on' : ''}>Inicio</a>
+            <a href="#/inicio" className={loc.ruta === 'inicio' ? 'on' : ''}>Prefríos</a>
+            <a href="#/tuneles" className={['tuneles', 'verif'].includes(loc.ruta) ? 'on' : ''}>Túneles</a>
             <a href="#/historial" className={loc.ruta === 'historial' ? 'on' : ''}>Historial</a>
             <a href="#/sensores" className={loc.ruta === 'sensores' ? 'on' : ''}>Sensor Bridge <em>β</em></a>
             {puede(usuario, 'gestionarUsuarios') && <a href="#/usuarios" className={loc.ruta === 'usuarios' ? 'on' : ''}>Usuarios</a>}

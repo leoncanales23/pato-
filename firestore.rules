@@ -42,6 +42,14 @@ service cloud.firestore {
       }
     }
 
+    // Verificación de túneles: datos internos del packing, solo usuarios activos.
+    match /verificaciones/{id} {
+      allow read: if activo();
+      allow create: if rol(['ADMINISTRADOR', 'ENCARGADO']);
+      allow update: if rol(editores()) && request.resource.data.id == resource.data.id;
+      allow delete: if false;
+    }
+
     // Sensor Bridge (BETA): sin credenciales; solo configuración descriptiva.
     match /sensorBridge/{doc} { allow read: if activo(); allow write: if rol(['ADMINISTRADOR']); }
     match /sensorAsociaciones/{id} { allow read: if activo(); allow write: if rol(['ADMINISTRADOR']); }

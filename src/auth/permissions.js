@@ -19,6 +19,8 @@ const P = {
   descargar: ['ADMINISTRADOR', 'ENCARGADO', 'OPERADOR', 'VISUALIZADOR'],
   gestionarUsuarios: ['ADMINISTRADOR'],
   sensores: ['ADMINISTRADOR'],
+  crearVerificacion: ['ADMINISTRADOR', 'ENCARGADO'],
+  verificarPallets: ['ADMINISTRADOR', 'ENCARGADO', 'OPERADOR'],
   verHistorialCambios: ['ADMINISTRADOR', 'ENCARGADO'],
 };
 

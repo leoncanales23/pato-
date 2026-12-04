@@ -50,3 +50,24 @@ Banner permanente "BETA: INTEGRACIÓN PENDIENTE DE VALIDACIÓN OPERATIVA". Fabri
 
 ## Próximo paso
 FASE 9: prueba operativa con datos reales autorizados en los teléfonos del frigorífico + configuración del proyecto Firebase. FASE 10: despliegue en Firebase Hosting y capacitación.
+
+---
+
+# Módulo VERIFICACIÓN DE TÚNELES — v0.2.0
+
+Digitaliza el procedimiento en papel de la hoja por túnel (punto azul = 1ª verificación, punto negro = está en túnel, "?" = duda).
+
+**Archivos:** `src/model/verificacion.js`, `src/views/Tuneles.jsx`, `src/views/Verificacion.jsx`, `src/components/Escaner.jsx`, `src/doc/excel.js`, `tests/verificacion.test.js`, reglas `verificaciones` en `firestore.rules`.
+
+**Funciones**
+- Hojas: importar el reporte del sistema (.xlsx/.csv: recuadro Exportador/Res. Pedido, columnas agrupadas con relleno hacia abajo, Total general) o pegar códigos. Detecta hoja repetida y túnel ya cargado.
+- Escanear: cámara del celular (BarcodeDetector nativo o ZXing, todo en el dispositivo) o ingreso manual. Resultado inmediato: en lista / ya verificado / OTRO TÚNEL (avisa si es otro pedido) / NO ESTÁ EN EL PEDIDO / código inválido. Vibra en alertas.
+- Marcas: la hoja del túnel con sus puntos azul/negro y "?", editables a mano; detalle por pallet con observación y resolución.
+- Validación: conteo vs Total general, duplicados, etiqueta distinta, serie distinta, marcas incompletas, "?", pedidos distintos (2866 y 2866-2 = mismo pedido base), hallazgos de escaneo, lista de revisión.
+- Reporte: mensaje para el supervisor (formato del turno, editable), WhatsApp, Excel con observaciones en amarillo y resumen por túnel.
+- Carga: orden de túneles indicado por el supervisor → lista numerada; los pendientes quedan retenidos.
+- Sin señal: cada cambio se guarda al instante en el dispositivo (IndexedDB / caché Firestore).
+
+**Pruebas:** unitarias 11/11 (datos sintéticos). E2E Chromium Pixel 7: importar planilla de 3 túneles, rechazo de hoja repetida, **lectura real de código de barras Code128 por cámara** (video simulado, lector ZXing), casos OK / ya verificado / otro túnel con pedido distinto / fuera de pedido / inválido, marcas y observación persistentes tras recarga, validación, mensaje, Excel, orden de carga. 0 errores JS.
+
+**Pendiente:** probar con el reporte real exportado del sistema (formato exacto de columnas) y con la cámara de los teléfonos del packing; la cámara requiere HTTPS (localhost o app publicada), no funciona por IP local en http.

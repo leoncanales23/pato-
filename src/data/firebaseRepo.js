@@ -96,6 +96,11 @@ export const firebaseRepo = {
     return ((s.exists() && s.data().ultimoNumero) || 0) + 1;
   },
 
+  // Verificación de túneles (un documento por verificación; caché offline de Firestore).
+  async listVerificaciones() { init(); const s = await getDocs(collection(db, 'verificaciones')); return s.docs.map((d) => d.data()); },
+  async getVerificacion(id) { init(); const s = await getDoc(doc(db, 'verificaciones', id)); return s.exists() ? s.data() : null; },
+  async putVerificacion(v) { init(); await setDoc(doc(db, 'verificaciones', v.id), v); return v; },
+
   // Borradores: siempre en el dispositivo (protección sin conexión).
   putDraft: localRepo.putDraft,
   getDraft: localRepo.getDraft,

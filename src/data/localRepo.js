@@ -28,6 +28,14 @@ export const localRepo = {
     return ((await get('meta:ultimoNumero', store)) || 0) + 1;
   },
 
+  // Verificación de túneles
+  async listVerificaciones() {
+    const ks = (await keys(store)).filter((k) => String(k).startsWith('verif:'));
+    return (await Promise.all(ks.map((k) => get(k, store)))).filter(Boolean);
+  },
+  async getVerificacion(id) { return (await get('verif:' + id, store)) || null; },
+  async putVerificacion(v) { await set('verif:' + v.id, v, store); return v; },
+
   // Borradores de recuperación (protección ante cortes / cierre de la app).
   async putDraft(id, data) { await set('draft:' + id, { data, guardadoEn: new Date().toISOString() }, store); },
   async getDraft(id) { return (await get('draft:' + id, store)) || null; },

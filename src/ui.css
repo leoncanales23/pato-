@@ -251,6 +251,8 @@ code { background: var(--gris-3); padding: 1px 4px; border-radius: 4px; }
 .resultado.ok { background: #2e7d32; } .resultado.ya { background: var(--gris); }
 .resultado.warn { background: #b26a00; } .resultado.err { background: var(--rojo); }
 .res-cod { font-family: ui-monospace, Menlo, monospace; font-size: 22px; font-weight: 800; letter-spacing: 1px; word-break: break-all; }
+.res-tunel { font-size: 96px; font-weight: 900; line-height: 1; margin: 6px auto; width: 150px; height: 150px; border: 6px solid #fff; border-radius: 50%; display: grid; place-items: center; align-content: center; }
+.res-tunel small { font-size: 14px; letter-spacing: 2px; }
 .res-t { font-size: 20px; font-weight: 900; margin: 4px 0; }
 .res-m { font-size: 14px; }
 .faltan { list-style: none; padding: 0; margin: 0; display: grid; gap: 4px; }

@@ -53,7 +53,19 @@ const moda = (arr) => {
   return best;
 };
 
-// Resultado de un escaneo dentro de un túnel.
+// 1ª revisión (punto AZUL): el supervisor recibe el pallet desde la bodega de frío y la app
+// le indica a qué túnel/columna va según las hojas del pedido (número a escribir con plumón).
+export function evaluarAsignacion(v, codigo) {
+  if (codigo.length !== LARGO_CODIGO) return { tipo: 'INVALIDO', msg: `Código con ${codigo.length} dígitos (se esperan ${LARGO_CODIGO}). Vuelva a leer la etiqueta.` };
+  const enLista = v.pallets.filter((p) => p.codigo === codigo);
+  if (enLista.length === 0) return { tipo: 'NO_EN_LISTA', msg: 'Pallet NO está en ninguna hoja del pedido. Apartar y consultar.' };
+  if (enLista.length > 1) return { tipo: 'DUPLICADO', msg: `Código aparece en ${enLista.length} hojas (túneles ${enLista.map((p) => p.tunel).join(', ')}). Consultar antes de asignar.` };
+  const p = enLista[0];
+  const t = v.tuneles.find((x) => x.numero === p.tunel);
+  return { tipo: 'OK', pallet: p, asignar: p.tunel, msg: `Escribir ${p.tunel} en el esquinero · Pedido ${t?.pedido || 'CONFIRMAR'}` };
+}
+
+// 2ª revisión (punto NEGRO): resultado de un escaneo dentro de un túnel.
 export function evaluarEscaneo(v, codigo, tunelActual) {
   if (codigo.length !== LARGO_CODIGO) return { tipo: 'INVALIDO', msg: `Código con ${codigo.length} dígitos (se esperan ${LARGO_CODIGO}). Vuelva a leer la etiqueta.` };
   const enLista = v.pallets.filter((p) => p.codigo === codigo);
@@ -110,7 +122,7 @@ export function observacionesAuto(v, val = validar(v)) {
   v.pallets.forEach((p) => {
     if (val.duplicados.includes(p.codigo)) add(p, 'Código duplicado en la lista');
     if (p.duda) add(p, 'Marcado "?"');
-    if (!p.azul) add(p, 'Sin 1ª verificación (azul)');
+    if (!p.azul) add(p, 'Sin asignación a túnel (azul)');
     else if (!p.negro) add(p, 'Sin confirmación en túnel (negro)');
   });
   return o;

@@ -79,3 +79,11 @@ test('2866 y 2866-2 se consideran el mismo pedido base', async () => {
   v.tuneles.push(nuevoTunel('3', '200'));
   assert.equal(validar(v).pedidos.length, 2);
 });
+
+test('1ª revisión (azul): indica el túnel al que va el pallet sin elegirlo antes', async () => {
+  const { evaluarAsignacion } = await import('../src/model/verificacion.js');
+  const v = base();
+  const r = evaluarAsignacion(v, '99990001000903');
+  assert.equal(r.tipo, 'OK'); assert.equal(r.asignar, '2'); assert.match(r.msg, /P-200/);
+  assert.equal(evaluarAsignacion(v, '99990001000555').tipo, 'NO_EN_LISTA');
+});

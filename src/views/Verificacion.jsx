@@ -9,7 +9,7 @@ import { leerArchivo, planillaVerificacion } from '../doc/excel.js';
 import { descargarBlob } from '../doc/pdf.js';
 import { formatoFechaHora, nowISO, uid } from '../model/control.js';
 import {
-  evaluarEscaneo, mensajeSupervisor, normalizarCodigo, nuevoPalletLista, nuevoTunel, observacionesAuto,
+  evaluarAsignacion, evaluarEscaneo, mensajeSupervisor, normalizarCodigo, nuevoPalletLista, nuevoTunel, observacionesAuto,
   ordenDeCarga, parsearFilas, parsearTexto, serieDe, validar, LARGO_CODIGO,
 } from '../model/verificacion.js';
 
@@ -245,12 +245,12 @@ function Escanear({ v, cambiar, editable, usuario, aviso }) {
     const vv = vRef.current;
     const { tunel: tn, modo: md } = ctx.current;
     const codigo = normalizarCodigo(texto, vv.pallets.map((p) => p.codigo));
-    let r = evaluarEscaneo(vv, codigo, tn);
+    let r = md === 'azul' ? evaluarAsignacion(vv, codigo) : evaluarEscaneo(vv, codigo, tn);
     const ahora = nowISO();
     if (r.tipo === 'OK') {
       const p = r.pallet;
       const ya = md === 'azul' ? p.azul : p.negro;
-      if (ya) r = { ...r, tipo: 'YA', msg: `Ya marcado ${md === 'azul' ? 'AZUL' : 'NEGRO'} · ${ya.usuario} · ${formatoFechaHora(ya.fechaHora)}` };
+      if (ya) r = { ...r, tipo: 'YA', msg: `${md === 'azul' ? `Ya asignado al túnel ${p.tunel}` : 'Ya confirmado en túnel'} · ${ya.usuario} · ${formatoFechaHora(ya.fechaHora)}` };
     }
     if (r.tipo !== 'OK' && r.tipo !== 'YA') navigator.vibrate?.([120, 80, 120]); else navigator.vibrate?.(40);
     setRes({ ...r, codigo, t: ahora });
@@ -275,15 +275,16 @@ function Escanear({ v, cambiar, editable, usuario, aviso }) {
 
   return (
     <section className="sec">
+      {modo === 'azul' && <div className="aviso">1ª revisión: escanee cada pallet que sale de la bodega. La app indica el túnel/columna al que va (número para el esquinero).</div>}
       <div className="tunel-chips">
         {v.tuneles.map((x) => <button key={x.id} className={'tog' + (x.numero === tunel ? ' on' : '')} onClick={() => { setTunel(x.numero); setRes(null); }}>Túnel {x.numero}</button>)}
       </div>
       <div className="sm muted">Pedido {t?.pedido || 'CONFIRMAR'} · {ps.length} pallets</div>
       <div className="etapas dos">
-        <button className={'etapa azul' + (modo === 'azul' ? ' on' : '')} onClick={() => setModo('azul')}>● AZUL<small>1ª verificación · {nA}/{ps.length}</small></button>
-        <button className={'etapa negro' + (modo === 'negro' ? ' on' : '')} onClick={() => setModo('negro')}>● NEGRO<small>está en túnel · {nN}/{ps.length}</small></button>
+        <button className={'etapa azul' + (modo === 'azul' ? ' on' : '')} onClick={() => { setModo('azul'); setRes(null); }}>● AZUL · ASIGNAR<small>1ª revisión · {v.pallets.filter((p) => p.azul).length}/{v.pallets.length}</small></button>
+        <button className={'etapa negro' + (modo === 'negro' ? ' on' : '')} onClick={() => { setModo('negro'); setRes(null); }}>● NEGRO · CONFIRMAR<small>2ª revisión T{tunel} · {nN}/{ps.length}</small></button>
       </div>
-      <div className="barra"><div style={{ width: `${ps.length ? (nN / ps.length) * 100 : 0}%` }} /></div>
+      <div className="barra"><div style={{ width: `${modo === 'azul' ? (v.pallets.length ? (v.pallets.filter((p) => p.azul).length / v.pallets.length) * 100 : 0) : ps.length ? (nN / ps.length) * 100 : 0}%` }} /></div>
 
       {editable && !camara && <button className="btn primary big full" onClick={() => setCamara(true)}>📷 ESCANEAR CON CÁMARA</button>}
       <Escaner activo={camara} onLeer={procesar} onCerrar={() => setCamara(false)} />
@@ -297,13 +298,14 @@ function Escanear({ v, cambiar, editable, usuario, aviso }) {
       {res && (
         <div className={'resultado ' + COLOR[res.tipo]} role="status">
           <div className="res-cod">{res.codigo || '—'}</div>
-          <div className="res-t">{{ OK: modo === 'azul' ? '✔ MARCADO AZUL' : '✔ ESTÁ EN TÚNEL (NEGRO)', YA: 'YA VERIFICADO', OTRO_TUNEL: '⚠ OTRO TÚNEL', NO_EN_LISTA: '✖ NO ESTÁ EN EL PEDIDO', DUPLICADO: '✖ DUPLICADO', INVALIDO: '✖ CÓDIGO INVÁLIDO' }[res.tipo]}</div>
+          {res.asignar && <div className="res-tunel"><small>TÚNEL</small>{res.asignar}</div>}
+          <div className="res-t">{{ OK: modo === 'azul' ? '● AZUL · ASIGNADO' : '✔ CONFIRMADO EN TÚNEL (NEGRO)', YA: modo === 'azul' ? 'YA ASIGNADO' : 'YA CONFIRMADO', OTRO_TUNEL: '⚠ OTRO TÚNEL', NO_EN_LISTA: '✖ NO ESTÁ EN EL PEDIDO', DUPLICADO: '✖ DUPLICADO', INVALIDO: '✖ CÓDIGO INVÁLIDO' }[res.tipo]}</div>
           <div className="res-m">{res.msg}</div>
           {res.pallet && <div className="sm">Insp. {res.pallet.inspeccion || '—'} · {res.pallet.etiqueta || '—'} · {res.pallet.cajas ?? '—'} cajas</div>}
         </div>
       )}
 
-      <h3>Faltan {modo === 'azul' ? 'por 1ª verificación' : 'por confirmar en túnel'} ({faltan.length})</h3>
+      <h3>Túnel {tunel}: faltan {modo === 'azul' ? 'por asignar (azul)' : 'por confirmar (negro)'} ({faltan.length})</h3>
       {faltan.length === 0 ? <p className="txt-ok">✓ Todos los pallets del túnel {tunel} marcados {modo.toUpperCase()}.</p> : (
         <ul className="faltan">
           {faltan.map((p) => (
